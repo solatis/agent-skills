@@ -16,11 +16,12 @@ Codex and Google Antigravity.
 
 ```bash
 npx skills add solatis/agent-skills -g -s '*' \
-  -a claude-code codex antigravity antigravity-cli -y
+  -a claude-code codex antigravity antigravity-cli -y --copy
 ```
 
-This puts one copy in `~/.agents/skills/` and symlinks the other agents' skill
-folders to it. Install `gemini` and `consensus` together with the skills they
+`--copy` gives each agent its own files. With symlinks, Antigravity finds the
+skills but its terminal sandbox blocks their scripts. Edit the skills in this
+repository and never in an installed copy, which an update overwrites. Install `gemini` and `consensus` together with the skills they
 need: they look for them in the folder next to their own.
 
 ## Update
@@ -28,5 +29,8 @@ need: they look for them in the folder next to their own.
 Edit a skill here, commit and push, then:
 
 ```bash
-npx skills update -g
+npx skills update browser buildkite codex consensus gemini shortcut -g -y
 ```
+
+This refreshes every copy. Without the names it also updates skills from other
+sources.
