@@ -134,6 +134,12 @@ absolute path of the folder that holds this file:
 BRIEF
 ```
 
+**Run it outside your own sandbox.** Where your commands run in one, ask for
+this in the first call: `sandbox_permissions: "require_escalated"` in Codex,
+`BypassSandbox: true` in agy. Inside, the script cannot write its run folder and
+stops with "cannot write to". codex stays read-only either way, because the
+script gives it a sandbox of its own.
+
 The output starts with two lines, then codex's answer:
 
 ```text

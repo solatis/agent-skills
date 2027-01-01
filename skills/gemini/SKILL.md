@@ -17,10 +17,9 @@ the folder that holds this file, first and follow it with these replacements:
 - **Step 3 (check the findings) and Step 4 (report)**: as written there. The
   report starts with `Gemini (<model>, <effort>) on <topic>:`.
 
-When the user wants both codex and Gemini, give both the same brief and run
-them at the same time. Do not show one the answer of the other. Report where
-they agree and where they differ, and check the findings of both: agreement
-is not proof.
+When the user wants several models, give each the same brief and run them at
+the same time. Do not show one the answer of another. Report where they agree
+and where they differ, and check the findings of all: agreement is not proof.
 
 ## Defaults
 
@@ -48,6 +47,12 @@ absolute path of the folder that holds this file, not that of the codex skill:
 <the brief>
 BRIEF
 ```
+
+**Run it outside your own sandbox.** Where your commands run in one, ask for
+this in the first call: `sandbox_permissions: "require_escalated"` in Codex,
+`BypassSandbox: true` in agy. Inside, the script cannot write its run folder and
+stops with "cannot write to". Gemini stays read-only either way, because the
+script gives it a sandbox of its own.
 
 Before the call, go through every path in the brief. Each file outside `--cd`
 needs an `--add-dir` with its folder, also a file in your home folder, such as

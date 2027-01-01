@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -112,9 +113,16 @@ def check_effort(model, effort):
 # --- The run folder ---------------------------------------------------------
 
 
+def check_access():
+    """Fails early in the sandbox of a calling agent, which blocks the run folder."""
+    try:
+        RUNS.mkdir(parents=True, exist_ok=True)
+        tempfile.TemporaryFile(dir=RUNS).close()
+    except OSError as e:
+        raise Failure(f"cannot write to {RUNS} ({e.strerror}); run this script outside your sandbox")
+
+
 def prune_old_runs():
-    if not RUNS.is_dir():
-        return
     cutoff = time.time() - KEEP_SECONDS
     for run in RUNS.iterdir():
         if run.is_dir() and run.stat().st_mtime < cutoff:
@@ -123,7 +131,6 @@ def prune_old_runs():
 
 def new_run():
     """Creates the folder of a new session; it is renamed to the session id later."""
-    RUNS.mkdir(parents=True, exist_ok=True)
     run = RUNS / f"pending-{uuid.uuid4().hex[:12]}"
     run.mkdir()
     return run
@@ -285,6 +292,7 @@ def ask(args):
     brief = read_brief()
     images = check_images(args.image)
     os.umask(0o077)
+    check_access()
     prune_old_runs()
     if args.resume:
         run, settings = load_session(args.resume)
