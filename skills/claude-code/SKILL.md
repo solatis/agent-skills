@@ -1,21 +1,26 @@
 ---
 name: claude-code
-description: Gets a second opinion from an Anthropic Claude model, through the Claude Code CLI, on a plan, design, decision, diagnosis or argument, and weighs its answer against the code. For use from Codex, Antigravity (agy) and other agents that are not Claude themselves. Use it whenever the user says "ask claude", "ask claude code", "claude second opinion", "what does claude think", "run it past claude" or "check this with claude", and whenever another skill or step says to consult claude. Covers the model family and effort to pass, how to run it, and follow-up questions. A request for a second opinion that names no model goes to the codex skill. Not for having claude write code, and not for questions about how Claude Code works.
+description: Gets a second opinion from an Anthropic Claude model, through the Claude Code CLI, on a plan, design, decision, diagnosis or argument, and weighs its answer against the code. For use from Codex, Antigravity (agy) and other agents that are not Claude themselves. Use it whenever the user says "ask claude", "ask claude code", "claude second opinion", "what does claude think", "run it past claude" or "check this with claude", and whenever another skill or step says to consult claude. Covers the model family and effort to pass, how to brief Claude, how to run it, how to check and report its findings, and follow-up questions. Not for a request for a second opinion that names no model, not for having claude write code, and not for questions about how Claude Code works.
 ---
 
 # Claude second opinions
 
-This is the codex skill with another model behind it. The brief, the check of
-the findings and the report are the same, and only the codex skill describes
-them. It is installed next to this skill: read `../codex/SKILL.md`, relative to
-the folder that holds this file, first and follow it with these replacements:
+Claude is a second model with its own reasoning. Its value is a reading that
+is not anchored on yours. The user mostly wants it on complex plans and
+designs, where the useful answer is nuanced: an assumption that does not
+hold, a case the plan misses, a better shape, or a sound reason to keep the
+plan as it is. Everything below serves that use.
 
-- **Scope and Step 1 (the brief)**: as written there, for Claude. Name in the
-  brief every folder outside `--cd` that Claude needs, and pass each with
-  `--add-dir`.
-- **Defaults, Step 2 (run) and Follow-ups**: this file replaces them.
-- **Step 3 (check the findings) and Step 4 (report)**: as written there. The
-  report starts with `Claude (<model>, <effort>) on <topic>:`.
+## Scope
+
+Use Claude here to read and reason, not to change things:
+
+- It runs read-only. It reads files and runs read-only commands to check
+  claims, and it writes nothing.
+- A diff that needs a second opinion goes through the path below, with a
+  brief you write.
+- Do not hand Claude an implementation task. The user did not ask for Claude
+  to write code, and two agents editing one tree collide.
 
 If you are Claude yourself, this gives you your own model with a fresh context
 and not another model's view. Say so to the user, and use it only when they
@@ -39,10 +44,95 @@ newest version, or a full name such as `claude-opus-5-6`. Efforts are `low`,
 `medium`, `high`, `xhigh` and `max`. Go higher than `high`, or to `fable`, which
 costs more, only when the user asks.
 
-## Run it
+## Step 1: Write the brief
+
+Claude has not seen this conversation, the plan or what was ruled out. The
+script tells it to follow the repository's instruction file (`AGENTS.md`), and
+it knows nothing else of the context. The brief is everything else it knows.
+Name in it every folder outside `--cd` that Claude needs, and pass each with
+`--add-dir`. Fill in this skeleton; the bracketed parts are yours, the rest
+stays as written:
+
+```markdown
+# Decision
+
+<what must be decided, who acts on the answer, and what outcome would make
+the design a success>
+
+# Constraints and criteria
+
+- Settled decisions, each with its reason: <...>
+- Invariants that must hold, and failures that are unacceptable: <...>
+- Workload, scale and operating assumptions: <...>
+- Trade-offs, in priority order: <...>
+- Unknowns that could change the decision: <...>
+- Alternatives already rejected, each with its reason: <...>
+
+Respect the settled decisions when you propose alternatives, and say where a
+settled decision conflicts with a requirement.
+
+# Proposal
+
+<the plan or design, pasted in full>
+
+# Evidence
+
+<the repository, its revision, and absolute paths of the files the proposal
+touches; measurements and earlier results. Mark what is observed and what is
+assumed.>
+
+Read the listed files and the callers and dependencies they lead to. This is
+a read-only review: change nothing.
+
+# Questions
+
+<your own open questions, most important first, each phrased neutrally>
+
+Evaluate the proposal against the criteria above. Give the strongest case
+for keeping it. Find concrete counterexamples to its important assumptions.
+Compare the strongest feasible alternative under the same criteria.
+
+Report a finding only if it would change the decision, the design or its
+correctness. Leave out style, naming and preference.
+
+Before you report a finding, open the line it rests on and confirm that the
+failure happens as you describe. Where a read-only command settles a claim,
+run it. Report a finding you could not confirm as a plausible risk, with
+what would confirm it.
+
+Work in this order: read the files, test each claim of the proposal against
+them, look for counterexamples, then compare the alternative. Decide your
+recommendation last, and write it first.
+
+# Answer
+
+1. Your recommendation, and the conditions that would change it.
+2. Material findings, most consequential first, numbered F1, F2 and so on.
+   For each: the claim, the evidence (cite code as `path:line`), the failure
+   scenario (input, state, outcome), its consequence, and the smallest
+   correction that suffices. Mark which failures you demonstrated and which
+   are plausible risks.
+3. Important claims that held up, and why.
+4. The strongest alternative, its trade-offs, and when it wins.
+5. The remaining uncertainty, and the cheapest check that would settle it.
+6. What you inspected, and what you could not verify.
+
+If there are no material defects, say so.
+
+Be concise. Do not restate the proposal. Aim for under 1,500 words, and go
+longer only where a finding needs the space to show its failure scenario.
+```
+
+Give Claude the material, not your conclusion. If you write "I think step 3
+is wrong, confirm", you get your own opinion back. Your doubts go in as open
+questions next to the others, without saying which way you lean. Do include
+the reasons behind settled decisions and rejected alternatives: they are
+evidence, and a review without them is weaker.
+
+## Step 2: Run it
 
 Pass the brief on stdin; the script prints the answer. `<skill-dir>` is the
-absolute path of the folder that holds this file, not that of the codex skill:
+absolute path of the folder that holds this file:
 
 ```bash
 <skill-dir>/scripts/ask.py --cd <repo> \
@@ -90,6 +180,55 @@ finish, and use the answer only when it exits with 0. Meanwhile, leave the
 files under review unchanged. On a failure it exits non-zero with Claude Code's
 error message and the log's path, and prints no answer. The run folders are
 private and are removed after 30 days without use.
+
+## Step 3: Check the findings
+
+Claude can be wrong, and it is confident either way, so no finding reaches
+the user unchecked. For each finding:
+
+1. Open the file and line it rests on, and read the code around it.
+2. Decide whether the failure scenario happens as Claude says.
+3. Judge two things separately:
+   - **Is it true?** confirmed (the code shows it), refuted (the code shows
+     otherwise; say how), or unresolved (it rests on runtime behaviour or
+     outside facts; say what would settle it).
+   - **What follows?** fix, accept the risk, outside the scope, or the
+     user's decision.
+
+A settled decision never makes a finding false. A true finding that
+conflicts with a settled decision matters more, not less: it goes to the
+user as their decision.
+
+Judge Claude's recommendation and alternative the same way: do they meet the
+criteria and the settled decisions?
+
+## Step 4: Report to the user
+
+Report in this form:
+
+```markdown
+Claude (<model>, <effort>) on <topic>: <its recommendation in one sentence>
+
+| #   | Claude's finding | True?      | What follows  | Why                    |
+| --- | ---------------- | ---------- | ------------- | ---------------------- |
+| F1  | <one line>       | confirmed  | fix           | <what the code shows>  |
+| F2  | <one line>       | refuted    | -             | <the reason>           |
+| F3  | <one line>       | unresolved | your decision | <what would settle it> |
+
+<for each confirmed finding that matters: Claude's reasoning in two or three
+sentences, in its own words where they are sharp>
+
+Held up: <claims of the plan that Claude tested and found sound>.
+
+Alternative: <Claude's alternative, when it wins, and your verdict>.
+
+Not verified by Claude: <what it could not check>.
+
+<what you propose to change in the plan, if anything>
+```
+
+Name the answer's path from the script's second line, so the user can read
+the whole answer.
 
 ## Follow-ups
 

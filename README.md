@@ -8,8 +8,8 @@ Codex and Google Antigravity.
 | `browser`     | inspect web pages in headless Chrome                | Node, Chrome                                 |
 | `buildkite`   | ensure, watch and read Buildkite builds             | `BUILDKITE_API_TOKEN`, curl, Python 3        |
 | `codex`       | a second opinion from OpenAI's codex                | `codex` CLI, Python 3                        |
-| `gemini`      | a second opinion from Gemini                        | `agy` CLI, Python 3, the `codex` skill       |
-| `claude-code` | a second opinion from Claude, for other agents      | `claude` CLI, Python 3, the `codex` skill    |
+| `gemini`      | a second opinion from Gemini                        | `agy` CLI, Python 3                          |
+| `claude-code` | a second opinion from Claude, for other agents      | `claude` CLI, Python 3                       |
 | `consensus`   | several models answer, attack and distil one result | the `codex` and `gemini` skills; Claude Code |
 | `shortcut`    | read, create and move Shortcut stories              | Node, Python 3, a configured Shortcut CLI    |
 
@@ -29,8 +29,8 @@ ask Claude itself.
 skills but its terminal sandbox blocks their scripts. Edit the skills in this
 repository and never in an installed copy, which an update overwrites.
 
-Install `gemini`, `claude-code` and `consensus` together with the skills they
-need: they look for them in the folder next to their own.
+Each skill works on its own, except `consensus`: it runs the scripts of `codex`
+and `gemini` from the folders next to its own, so install the three together.
 
 ## Update
 
