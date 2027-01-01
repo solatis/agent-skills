@@ -189,8 +189,8 @@ private and are removed after 30 days without use.
 Start a subagent, which needs no second process. Take a new one that has not
 seen this conversation, never a fork, with the model and effort from the
 defaults or from the user. In Claude Code that is the Agent tool with
-`general-purpose`, `model` and `effort`. If you cannot start subagents, or not
-with the model the user named, run the script.
+`general-purpose`, `model` and `effort`. If the user named a model or effort that
+the subagent would not get, or if you cannot start subagents, run the script.
 
 Make a folder with `mktemp -d`, write the brief to `brief.md` in it, and give
 the subagent this prompt:

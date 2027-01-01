@@ -178,8 +178,9 @@ mixture of two versions.
 
 Start a subagent, which needs no second process. Take a new one that has not
 seen this conversation, never a fork, with the model and effort from the
-defaults or from the user where you can choose them. If you cannot start
-subagents, or not with the model the user named, run the script.
+defaults or from the user where you can choose them. If the user named a model
+or effort that the subagent would not get, or if you cannot start subagents, run
+the script.
 
 Make a folder with `mktemp -d`, write the brief to `brief.md` in it, and give
 the subagent this prompt:

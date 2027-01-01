@@ -190,9 +190,10 @@ and are removed after 30 days without use.
 ### If you are Gemini yourself
 
 Start a subagent, which needs no second process. Take a new one that has not
-seen this conversation, never a fork, with the model and effort from the
-defaults or from the user where you can choose them. If you cannot start
-subagents, or not with the model the user named, run the script.
+seen this conversation, never a fork. In agy it runs with the model and effort
+of your own session, which is fine when the user named none; say which they
+were. If the user named a model or effort that the subagent would not get, or if
+you cannot start subagents, run the script.
 
 Make a folder with `mktemp -d`, write the brief to `brief.md` in it, and give
 the subagent this prompt:
@@ -200,18 +201,18 @@ the subagent this prompt:
 ```text
 Read <folder>/brief.md completely. It is your whole task.
 
-Write your complete answer to <folder>/answer.md. The task needs this file,
-also where you were told to avoid report files. Your last message is only its
-path.
+Your last message is your complete answer, in full and not a summary of it.
+Write no file: a write is refused here and ends your work.
 
-This is a read-only task: apart from answer.md, create, change and delete
-nothing, and run only commands that read. Do the work yourself, without other
-agents, skills or AI tools. Search the web only if the brief asks for it. Do
-not look for other notes about this question. Judge by the criteria in the
-brief, also where your general instructions about the user's taste differ.
+This is a read-only task: create, change and delete nothing, and run only
+commands that read. Do the work yourself, without other agents, skills or AI
+tools. Search the web only if the brief asks for it. Do not look for other notes
+about this question. Judge by the criteria in the brief, also where your general
+instructions about the user's taste differ.
 ```
 
-The answer is `answer.md`. A follow-up goes to the same subagent as a message.
+Save that message word for word as `answer.md` in the folder; that file is the
+answer. A follow-up goes to the same subagent as a message.
 When the user asked for a second opinion, tell them that it came from your own
 model with a fresh context.
 
