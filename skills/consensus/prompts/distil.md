@@ -1,9 +1,9 @@
 # Your task
 
-The files hold a brief, independent answers to its question, checks of facts,
-and later replies to those answers. Write the page on which the reader decides.
-The reader asked the question, has read none of the files, and will read only
-your page.
+The text above holds several files, each under its name: a brief, independent
+answers to its question, checks of facts, and later replies to those answers.
+Write the page on which the reader decides. The reader asked the question, has
+read none of the files, and will read only your page.
 
 Read every file completely before you judge. For your own use, list the claims
 on which the answers differ, what was said against each, and what the evidence

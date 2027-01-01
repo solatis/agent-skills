@@ -123,7 +123,14 @@ questions next to the others, without saying which way you lean. Do include
 the reasons behind settled decisions and rejected alternatives: they are
 evidence, and a review without them is weaker.
 
+When another skill gives you the finished text, pass that text unchanged in
+place of this brief. That skill then also says what happens with the answer,
+so leave out steps 3 and 4.
+
 ## Step 2: Run it
+
+If you are Codex yourself, use a subagent instead of the script: see the end
+of this step.
 
 Pass the brief on stdin; the script prints the answer. `<skill-dir>` is the
 absolute path of the folder that holds this file:
@@ -166,6 +173,34 @@ A run at `high` takes minutes. Run it in the background with a timeout of
 over an hour, wait for it to finish, and use the answer only when it exits
 with 0. Meanwhile, leave the files under review unchanged, or codex reads a
 mixture of two versions.
+
+### If you are Codex yourself
+
+Start a subagent, which needs no second process. Take a new one that has not
+seen this conversation, never a fork, with the model and effort from the
+defaults or from the user where you can choose them. If you cannot start
+subagents, or not with the model the user named, run the script.
+
+Make a folder with `mktemp -d`, write the brief to `brief.md` in it, and give
+the subagent this prompt:
+
+```text
+Read <folder>/brief.md completely. It is your whole task.
+
+Write your complete answer to <folder>/answer.md. The task needs this file,
+also where you were told to avoid report files. Your last message is only its
+path.
+
+This is a read-only task: apart from answer.md, create, change and delete
+nothing, and run only commands that read. Do the work yourself, without other
+agents, skills or AI tools. Search the web only if the brief asks for it. Do
+not look for other notes about this question. Judge by the criteria in the
+brief, also where your general instructions about the user's taste differ.
+```
+
+The answer is `answer.md`. A follow-up goes to the same subagent as a message.
+When the user asked for a second opinion, tell them that it came from your own
+model with a fresh context.
 
 ## Step 3: Check the findings
 
