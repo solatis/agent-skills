@@ -18,6 +18,8 @@ Research grounding:
   - CoVe (Dhuliawala 2023): Factored verification with OPEN questions
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from pathlib import Path

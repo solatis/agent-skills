@@ -101,7 +101,7 @@ class LoneCopyTest(unittest.TestCase):
 
     def test_problem_analysis(self):
         start = first_command(self.copy("problem-analysis"))
-        for confidence, count in (("high", 6), ("certain", 6), ("low", 9)):
+        for confidence, count in (("high", 6), ("low", 9)):
             with self.subTest(confidence=confidence):
                 steps = self.walk(start, {r"\{exploring\|.*?\}": confidence})
                 self.assertEqual(len(steps), count, self.titles(steps))

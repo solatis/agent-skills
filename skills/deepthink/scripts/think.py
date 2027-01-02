@@ -21,6 +21,8 @@ Fourteen-step workflow (1-14):
 Two modes: Full (all steps) and Quick (skips 6-11).
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from pathlib import Path
@@ -536,19 +538,25 @@ DISPATCH_CONTEXT = (
     "- Sub-Questions: [assigned questions from Step 8]"
 )
 
-DISPATCH_AGENTS = [
-    "[Agent 1: Fill from FINAL SUB-AGENT DEFINITIONS in Step 8]",
-    "[Agent 2: Fill from FINAL SUB-AGENT DEFINITIONS in Step 8]",
-    "[Agent N: Fill from FINAL SUB-AGENT DEFINITIONS in Step 8]",
-]
-
+# The script cannot know how many sub-agents Step 8 defined, so the text has the
+# reader list them first and then refers to that list.
 DISPATCH_TEMPLATE = """\
-DISPATCH {count} PARALLEL AGENTS
-================================
+DISPATCH ALL SUB-AGENTS IN PARALLEL
+===================================
+
+ROSTER (write this out before dispatching):
+    Re-read FINAL SUB-AGENT DEFINITIONS from Step 8. List every sub-agent
+    defined there, then count the list:
+
+    ROSTER: [name], [name], ...
+    N = [number of names in the roster]
+
+    The roster decides how many agents you dispatch: one per name.
+    Do NOT add, drop or merge sub-agents at this point.
 
 PARALLEL EXECUTION (MANDATORY):
-    You MUST dispatch ALL {count} agents in ONE assistant message.
-    Send exactly {count} agent dispatch calls together.
+    You MUST dispatch ALL N agents in ONE assistant message.
+    Send exactly N agent dispatch calls together.
 
     CORRECT:
         [ONE message with agent 1, agent 2, ... agent N dispatched together]
@@ -558,7 +566,7 @@ PARALLEL EXECUTION (MANDATORY):
 
     FORBIDDEN: Waiting for any agent before dispatching the next.
 
-For EACH agent below, dispatch a subagent with:
+For EACH name in the roster, dispatch a subagent with:
   - Agent: analytical reasoning (multi-perspective, evidence-grounded)
   - Model: reasoning-capable model suitable for nuanced synthesis
   - Prompt: Shared context + agent's unique task + MANDATORY INVOKE BLOCK (copy exactly)
@@ -568,20 +576,11 @@ PROMPT CONSTRUCTION RULES:
   - DO NOT reduce it to just "Working directory: X / Command: Y"
   - The subagent needs "FIRST ACTION REQUIRED" to execute the command
 
-NOTE: Launch ALL sub-agents from FINAL SUB-AGENT DEFINITIONS (Step 8). \
-Use a SINGLE message with multiple agent dispatch calls.
-
 SHARED CONTEXT (include in every agent's prompt):
 {shared_context}
 
-AGENTS:
-{agents}
-
-After ALL {count} agents return, continue with the next workflow step."""
-
-DISPATCH_AGENT_ENTRY = """\
---- Agent {index} ---
-Unique Task: {task}
+PER-AGENT PART (fill in once for each name in the roster):
+Unique Task: [this sub-agent's entry from FINAL SUB-AGENT DEFINITIONS in Step 8]
 
 MANDATORY INVOKE BLOCK - Copy VERBATIM into the agent's prompt:
 ================================================================================
@@ -592,7 +591,10 @@ Working directory: {working_dir}
 Command: {cmd}
 ================================================================================
 CRITICAL: Copy the block above EXACTLY. Do not paraphrase or summarize.
-The subagent needs "FIRST ACTION REQUIRED" to know it must run the command."""
+The subagent needs "FIRST ACTION REQUIRED" to know it must run the command.
+
+After ALL N agents return, check their outputs against the roster, then continue
+with the next workflow step."""
 
 # --- STEP 10: QUALITY_GATE --------------------------------------------------
 
@@ -805,8 +807,8 @@ SYNTHESIS_QUICK_INSTRUCTIONS = (
 REFINEMENT_INSTRUCTIONS = (
     "ITERATION {iteration} OF {max_iter}\n"
     "\n"
-    "RULE 0 (MANDATORY): Follow the invoke_after command. Do NOT skip\n"
-    "to step 14 unless confidence is CERTAIN or this is iteration 5.\n"
+    "RULE 0 (MANDATORY): Run the command under NEXT STEP. Do NOT skip\n"
+    "to step 14 unless that command names step 14.\n"
     "\n"
     "Critically evaluate the current synthesis.\n"
     "Work through thoroughly -- avoid quick 'looks good' assessments.\n"
@@ -873,14 +875,16 @@ REFINEMENT_INSTRUCTIONS = (
     "  Provide specific justification for confidence level.\n"
     "\n"
     "<iteration_gate>\n"
-    "CRITICAL: You MUST follow the invoke_after command exactly.\n"
+    "CRITICAL: You MUST run the command under NEXT STEP exactly. If it contains\n"
+    "<your_confidence>, replace that with your PART F level in lowercase.\n"
     "\n"
-    "EXIT CONDITIONS (both required to proceed to step 14):\n"
-    "  1. Confidence = CERTAIN, OR\n"
-    "  2. This is iteration 5 (final iteration)\n"
+    "EXIT CONDITIONS (either one is enough to proceed to step 14):\n"
+    "  1. The previous confidence level was CERTAIN, OR\n"
+    "  2. This is iteration {max_iter} (final iteration)\n"
     "\n"
-    "If NEITHER condition is met, STOP.\n"
-    "Do NOT proceed to step 14. Continue to the next iteration.\n"
+    "The command already applies these conditions. If it names step 13,\n"
+    "NEITHER condition is met: do NOT proceed to step 14. Continue to the\n"
+    "next iteration, also when you just assessed CERTAIN.\n"
     "</iteration_gate>\n"
     "\n"
     "OUTPUT FORMAT:\n"
@@ -932,20 +936,11 @@ FORMATTING_INSTRUCTIONS = (
 
 
 def build_dispatch_body() -> str:
-    """Build DISPATCH instructions: shared context plus one entry per agent."""
-    entries = [
-        DISPATCH_AGENT_ENTRY.format(
-            index=i,
-            task=task,
-            working_dir=SKILL_DIR,
-            cmd=f"python3 {SUBAGENT_SCRIPT_PATH} --step 1",
-        )
-        for i, task in enumerate(DISPATCH_AGENTS, 1)
-    ]
+    """Build DISPATCH instructions: shared context plus the per-agent part."""
     return DISPATCH_TEMPLATE.format(
-        count=len(entries),
         shared_context=DISPATCH_CONTEXT,
-        agents="\n\n".join(entries),
+        working_dir=SKILL_DIR,
+        cmd=f"python3 {SUBAGENT_SCRIPT_PATH} --step 1",
     )
 
 

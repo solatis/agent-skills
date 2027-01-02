@@ -13,6 +13,8 @@ This skill identifies root causes, NOT solutions. It ends when the root cause
 is identified with supporting evidence. Solution discovery is downstream.
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from pathlib import Path
@@ -181,7 +183,7 @@ INVESTIGATE_INSTRUCTIONS = (
     "- Q3 Explanation: [YES/PARTIAL/NO]\n"
     "- Q4 Framing: [YES/NO]\n"
     "\n"
-    "CONFIDENCE: [exploring/low/medium/high/certain]\n"
+    "CONFIDENCE: [exploring/low/medium/high]\n"
     "```"
 )
 
@@ -315,11 +317,11 @@ def build_next_command(step: int, confidence: str, iteration: int) -> str | None
     if step == 2:
         return f'{base} --step 3 --confidence exploring --iteration 1'
     if step == 3:
-        if confidence in ("high", "certain") or iteration >= MAX_ITERATIONS:
+        if confidence == "high" or iteration >= MAX_ITERATIONS:
             return f'{base} --step 4'
         # The braces stay in the printed command: the reader replaces them with
         # the confidence of this iteration.
-        slot = "{exploring|low|medium|high|certain}"
+        slot = "{exploring|low|medium|high}"
         return f'{base} --step 3 --confidence {slot} --iteration {iteration + 1}'
     if step == 4:
         return f'{base} --step 5'
@@ -340,7 +342,7 @@ STATIC_STEPS = {
 
 def _format_step_3(confidence: str, iteration: int) -> tuple[str, str]:
     """Dynamic formatter for step 3 (Investigate) -- handles iteration/exit logic."""
-    if confidence in ("high", "certain"):
+    if confidence == "high":
         return (
             "Investigate Complete",
             "Investigation reached HIGH confidence. Proceeding to root cause formulation.\n\n"
@@ -410,7 +412,7 @@ def main():
     parser.add_argument(
         "--confidence",
         type=str,
-        choices=["exploring", "low", "medium", "high", "certain"],
+        choices=["exploring", "low", "medium", "high"],
         default="exploring",
         help="Confidence level from previous iteration (Step 3 only)",
     )

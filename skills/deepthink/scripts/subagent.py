@@ -13,6 +13,8 @@ Eight-step workflow:
   8. Output Synthesis    - Structured output for parent aggregation
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from pathlib import Path

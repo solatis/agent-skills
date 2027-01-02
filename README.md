@@ -12,9 +12,9 @@ Codex and Google Antigravity.
 | `claude-code`       | a second opinion from Claude                        | `claude` CLI, Python 3                        |
 | `consensus`         | several models answer, attack and distil one result | a skill for each coding agent that takes part |
 | `shortcut`          | read, create and move Shortcut stories              | Node, Python 3, a configured Shortcut CLI     |
-| `deepthink`         | structured reasoning for open-ended questions       | Python 3.10                                   |
-| `problem-analysis`  | find the root cause of a problem                    | Python 3.10                                   |
-| `prompt-engineer`   | optimize or design prompts                          | Python 3.10                                   |
+| `deepthink`         | structured reasoning for open-ended questions       | Python 3                                      |
+| `problem-analysis`  | find the root cause of a problem                    | Python 3                                      |
+| `prompt-engineer`   | optimize or design prompts                          | Python 3                                      |
 | `codebase-analysis` | build an understanding of a codebase                | Python 3                                      |
 
 ## Install
