@@ -31,7 +31,7 @@ and where they differ, and check the findings of all: agreement is not proof.
 | Setting | Value                     | Why                                   |
 | ------- | ------------------------- | ------------------------------------- |
 | Model   | `carbon` (newest version) | Google's most capable reasoning model |
-| Effort  | `high`                    | the highest level that carbon has     |
+| Effort  | `medium`                  | `high` took 16 to 34 minutes a call   |
 | Access  | read-only                 | Gemini reads to verify, never writes  |
 
 Keep these unless the user names another model or effort. `--model` takes a
@@ -39,7 +39,7 @@ family, `carbon`, `neon`, `helium` or `hydrogen`, which the script resolves to
 the newest version that `agy models` lists, or a full name such as
 `gemini-4-neon`. Efforts are `low`, `medium`, `high` and `xhigh`, as far as
 the model offers them; the script refuses one it does not. Go higher than
-`high` only when the user asks. agy has no fast mode.
+`medium` only when the user asks. agy has no fast mode.
 
 ## Step 1: Write the brief
 
@@ -161,7 +161,7 @@ exits with 0, and only the answer may say what is missing.
 The output starts with two lines, then Gemini's answer:
 
 ```text
-model: gemini-4-carbon, effort: high, session: 722199a4-...
+model: gemini-4-carbon, effort: medium, session: 722199a4-...
 answer: ~/.local/state/gemini-ask/runs/<session>/turn-1/answer.md
 ```
 
