@@ -1,13 +1,12 @@
 # Your task
 
-The text above holds a brief, several answers to its question, and facts that
-were checked afterwards. The last section below names one side. Make the
-strongest honest case for it.
+The text above holds a brief, work on its question, and perhaps results of checks.
+The last section below names one side. Make the strongest honest case for it.
 
 You were given this side, so nobody takes the case as your own opinion. Its
 value is that the side gets a proper hearing.
 
-- Use the best arguments that are true, also when none of the answers has them.
+- Use the best arguments that are true, also when nobody above has used them.
 - Rest each argument on evidence: `path:line`, output or a source. Say so where
   you have none.
 - State the fact that hurts this side most, and answer it. If it cannot be
